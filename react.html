@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejercicio 3 - React</title>
+    <link rel="stylesheet" href="styles.css">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Ejercicio 3 - React</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="flexbox.html">Flexbox</a></li>
+                <li><a href="personas.html">Personas</a></li>
+                <li><a href="react.html">React</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="personas-main" id="react-root"></main>
+
+    <script>
+        // Alias para React.createElement
+        const e = React.createElement;
+
+        function App() {
+            // Inicializar con datos de localStorage para mantener persistencia
+            const [personas, setPersonas] = React.useState(() => {
+                return JSON.parse(localStorage.getItem('misPersonas')) || [];
+            });
+
+            // Función para renderizar la tabla
+            return e("div", null,
+                e("h2", null, "Gestión de Personas"),
+                e("table", {className: "tabla-react"}, 
+                    e("thead", null, 
+                        e("tr", null, 
+                            e("th", null, "Nombre"), 
+                            e("th", null, "IMC"), 
+                            e("th", null, "Acción")
+                        )
+                    ),
+                    e("tbody", null, 
+                        personas.map((p, i) => 
+                            e("tr", {key: i}, 
+                                e("td", null, p.nombre), 
+                                // Aseguramos mostrar el IMC que viene de la base de datos
+                                e("td", null, p.imc || "N/A"), 
+                                e("td", null, 
+                                    e("button", {
+                                        className: "btn-eliminar", 
+                                        onClick: () => {
+                                            const nueva = personas.filter((_, idx) => idx !== i);
+                                            setPersonas(nueva);
+                                            localStorage.setItem('misPersonas', JSON.stringify(nueva));
+                                        }
+                                    }, "Eliminar")
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        // Montaje seguro
+        const rootElement = document.getElementById('react-root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(e(App));
+    </script>
+</body>
+</html>
